@@ -1,0 +1,87 @@
+# 任务目标：基于 Python `soccerdata` 与 Supabase 重构本赛季（2026-27）球员数据库与头像托管
+
+## 【前置信息】（请根据现有项目调整）
+- **现有前端/后端技术栈**: Node.js
+- **目标数据库**：Supabase (PostgreSQL)
+- **图片存储**：Supabase Storage（公开 Bucket：`player-avatars`）
+- **数据源**：Python 开源库 `soccerdata`（主数据源：SoFIFA 获取 2026-27 赛季最新名单、能力值、身价与头像；可选扩展：FBref 获取本赛季实时比赛数据）
+
+## 核心要求
+将目前低效的 ESPN 抓取和本地存图方案，重构为**“Python `soccerdata` 自动同步 + Supabase 云数据库 + WebP 静态图床 + GitHub Actions 每周更新”**架构。
+请按以下 4 个阶段分步推进，**每完成一个阶段请先暂停让我确认**。
+
+---
+
+## 阶段一：数据库表结构设计（Supabase / PostgreSQL）
+请生成 `supabase/migrations/001_create_players.sql`，创建 `players` 表及必要索引：
+
+1. **核心字段**：
+   - `id` (BigInt, Primary Key, Generated Always as Identity)
+   - `external_id` (Text, Unique, Not Null) — SoFIFA 的唯一球员 ID，用于幂等更新（Upsert）
+   - `name` (Text, Not Null) — 球员全名
+   - `short_name` (Text) — 简称/球衣名
+   - `nationality` (Text) — 国籍
+   - `club` (Text) — 当前所属俱乐部
+   - `league` (Text) — 所属联赛
+   - `positions` (Text[]) — 胜任位置数组（如 `['CM', 'CAM']`）
+   - `age` (Int) — 年龄
+   - `overall` (Int) — 综合能力值（OVR）
+   - `potential` (Int) — 潜力值（POT）
+   - `market_value` (BigInt) — 参考身价（欧元，用于竞价系统底价）
+   - `stats` (JSONB) — 存放六维属性（pace, shooting, passing, dribbling, defending, physical）及本赛季表现数据（goals, assists, minutes）
+   - `avatar_url` (Text) — 托管在 Supabase Storage 的 WebP 图片公开地址（无图则为 `null`）
+   - `updated_at` (Timestamptz, Default `now()`)
+
+2. **索引与权限**：
+   - 开启 `pg_trgm` 扩展，为 `name` 和 `short_name` 建立 GIN 模糊搜索索引。
+   - 为 `overall`、`league`、`club`、`market_value` 建立 B-Tree 索引。
+   - 配置 RLS（Row Level Security）：允许匿名/前端只读（`SELECT`），仅允许 `service_role` 写入（`INSERT/UPDATE`）。
+
+---
+
+## 阶段二：Python 数据同步与头像清洗脚本（ETL）
+请在 `/scripts/sync_players/` 目录下创建独立的 Python 同步模块（含 `requirements.txt` 和 `sync.py`）：
+
+1. **依赖项**：
+   - `soccerdata`, `supabase`, `Pillow`, `requests`, `python-dotenv`, `pandas`
+
+2. **拉取本赛季（2026-27）数据**：
+   - 使用 `soccerdata.SoFIFA` 拉取五大联赛最新版本的球员数据（`ENG-Premier League`, `ESP-La Liga`, `GER-Bundesliga`, `ITA-Serie A`, `FRA-Ligue 1`）。
+   - **重要**：请先检查当前安装的 `soccerdata` 版本中 `SoFIFA` 类的具体方法名和返回列（如 `read_players()`、`read_player_ratings()`），做好字段清洗（例如将 `"€50M"` 转为整数 `50000000`，将逗号分隔的位置字符串转为数组）。
+   - 支持命令行参数：
+     - `--limit 50`：测试模式，仅处理前 50 名球员，方便验证流程。
+     - `--league "ENG-Premier League"`：支持按单个联赛分批运行，降低单次运行被目标站点限流的风险。
+     - `--skip-images`：支持仅更新数值和转会归属，跳过已有头像的重新下载。
+
+3. **头像下载、WebP 压缩与上传**：
+   - 根据 SoFIFA 球员 ID 或数据中的头像链接下载原始图片（请求头需带标准 User-Agent，并设置 5 秒超时和随机短间隔，防止触发反爬）。
+   - 使用 `Pillow` 将图片统一缩放为 **200x200**，转换为 **WebP 格式（quality=80）**，命名为 `player_{external_id}.webp`。
+   - **断点续传**：上传前先检查该文件名是否已存在于 Supabase Storage 的 `player-avatars` Bucket 中，已存在则直接复用其公开 URL，跳过下载和上传。
+   - **容错机制**：单张图片下载失败、403/404 或损坏时，**绝对不要中断整个脚本**，记录 warning 日志并将 `avatar_url` 设为 `null`。
+
+4. **批量入库**：
+   - 使用 `supabase-py`（通过 `SUPABASE_SERVICE_ROLE_KEY` 鉴权）按每批 200 条执行 `upsert(..., on_conflict="external_id")`。
+   - 脚本结束时输出汇总日志：成功入库数、新增头像数、跳过头像数、失败数。
+
+---
+
+## 阶段三：GitHub Actions 每周自动同步
+请生成 `.github/workflows/sync-players.yml`：
+- **触发方式**：
+  1. 定时任务：每周一凌晨 03:00（UTC）自动运行，保持赛季中转会窗（如冬窗）和能力值浮动同步。
+  2. 支持 `workflow_dispatch` 手动触发（并允许在手动触发时输入 `league` 参数）。
+- **执行步骤**：安装 Python 环境 -> 安装 `requirements.txt` -> 使用 GitHub Secrets（`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`）运行 `sync.py`（建议按五个联赛循环依次执行，并在联赛间 `sleep 30` 避免触发频率限制）。
+
+---
+
+## 阶段四：前端接入与头像兜底组件
+1. **替换旧数据源**：
+   - 将现有项目中依赖 ESPN/本地文件夹的球员查询逻辑，替换为查询 Supabase `players` 表。
+   - 实现按姓名模糊搜索、位置、联赛、能力值区间筛选，并加上 **300ms 防抖** 与分页。
+2. **统一头像组件 `<PlayerAvatar />`**：
+   - 接收 `avatarUrl` 和 `playerName`，开启 `loading="lazy"`。
+   - 当 `avatarUrl` 为 `null` 或触发 `onError` 时，自动降级显示本地默认剪影图或“背景色 + 姓名首字母”占位图。
+3. **环境与运行文档**：
+   - 更新 `.env.example`，并写一份简短的 `README_SYNC.md` 说明如何初始化 Supabase Bucket、本地试跑 `--limit 50` 以及配置 GitHub Secrets。
+
+**请先检查我当前项目的目录结构，然后输出阶段一的 SQL 迁移文件，并确认我们接下来开始搭建 Python 同步脚本。**

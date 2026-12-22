@@ -1,0 +1,6 @@
+env.txt
+.env
+data/
+__pycache__/
+*.pyc
+node_modules/

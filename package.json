@@ -1,0 +1,9 @@
+{
+  "name": "football-squad-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "北岸足球阵容板",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

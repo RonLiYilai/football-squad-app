@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>五大联赛阵容</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sider">
+      <div class="brand">
+        <div class="crest" aria-hidden="true">
+          <span>XI</span>
+        </div>
+        <div class="brand-copy">
+          <label class="eyebrow" for="clubName">阵容名称</label>
+          <input id="clubName" class="club-input" maxlength="16" autocomplete="off" />
+          <p>五大联赛选人</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="页面">
+        <button type="button" data-nav="pitch" class="nav-btn is-active">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 12h16M12 5v14M7 8.5h2M15 15.5h2"/></svg>
+          阵容
+        </button>
+        <button type="button" data-nav="tactics" class="nav-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5M5 19h14"/><path d="M8 15l3.2-4.2L14 13l5-7"/></svg>
+          战术
+        </button>
+        <button type="button" data-nav="auction" class="nav-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M7 18V9l5-5 5 5v9"/><path d="M10 18v-4h4v4"/></svg>
+          竞价
+        </button>
+      </nav>
+      <p class="save-note"><span id="saveDot"></span><span id="saveText">阵容保存在这台电脑</span></p>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div class="matchup">
+          <p class="eyebrow">五大联赛</p>
+          <h1 id="clubTitle">我的阵容</h1>
+        </div>
+        <div class="rating-pill" aria-live="polite">
+          <span class="eyebrow">首发</span>
+          <strong id="xiRating">0/11</strong>
+          <span id="xiMeta">4-3-3</span>
+        </div>
+        <div class="top-actions">
+          <button type="button" id="savePitch" class="btn btn-ghost">保存图片</button>
+          <button type="button" id="clearPitch" class="btn btn-ghost">清空球场</button>
+          <button type="button" id="openPicker" class="btn btn-lime" aria-expanded="false">选球员</button>
+        </div>
+      </header>
+
+      <section id="view-pitch" class="view is-active">
+        <div id="picker" class="picker">
+          <div class="lib-tools">
+            <div class="filters" id="leagueFilters"></div>
+            <select id="teamSelect" aria-label="球队"></select>
+            <input id="search" class="search" type="search" placeholder="搜索球员，例如 Haaland" autocomplete="off" />
+          </div>
+          <p id="libStatus" class="empty-copy"></p>
+          <div id="pickConfirm" class="pick-confirm" hidden>
+            <strong id="pickConfirmName"></strong>
+            <button type="button" id="keepPicking" class="btn btn-ghost">继续选球员</button>
+            <button type="button" id="closePicker" class="btn btn-lime">回到阵容</button>
+          </div>
+          <div class="lib-grid" id="library"></div>
+        </div>
+        <div class="pitch-layout">
+          <div class="board">
+            <div class="formation-bar" id="formationBar" role="tablist" aria-label="阵型"></div>
+            <div class="pitch-stage">
+              <div class="pitch" id="pitch"></div>
+            </div>
+            <div class="bench-wrap">
+              <div class="bench-head">
+                <h2>替补席</h2>
+                <p id="benchCount"></p>
+              </div>
+              <div class="bench" id="bench"></div>
+            </div>
+          </div>
+          <aside class="dossier" id="dossier"></aside>
+        </div>
+      </section>
+
+      <section id="view-tactics" class="view">
+        <div class="tactics" id="tactics"></div>
+      </section>
+
+      <section id="view-auction" class="view">
+        <div id="auction"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

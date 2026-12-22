@@ -1,0 +1,185 @@
+export const ROLE_LABEL = {
+  GK: "门将",
+  LB: "左后卫",
+  CB: "后卫",
+  RB: "右后卫",
+  LWB: "左翼卫",
+  RWB: "右翼卫",
+  CDM: "后腰",
+  CM: "中场",
+  CAM: "前腰",
+  LM: "左前卫",
+  RM: "右前卫",
+  LAM: "左路",
+  RAM: "右路",
+  LW: "左边锋",
+  RW: "右边锋",
+  ST: "前锋",
+};
+
+export const GROUP_LABEL = { GK: "门将", DEF: "后卫", MID: "中场", FWD: "前锋" };
+
+export const AUCTION = {
+  budget: 20,
+  autoPrice: 1,
+  seats: { GK: 1, DEF: 1, MID: 2, FWD: 2 },
+};
+
+export function groupOf(role) {
+  if (role === "GK") return "GK";
+  if (["LB", "CB", "RB", "LWB", "RWB"].includes(role)) return "DEF";
+  if (["LW", "RW", "ST"].includes(role)) return "FWD";
+  return "MID";
+}
+
+export const FORMATIONS = {
+  "4-3-3": {
+    name: "4-3-3",
+    blurb: "边路拉开宽度，前场三人就地压迫，适合控球后向前推进。",
+    slots: [
+      { id: "gk", role: "GK", x: 50, y: 100 },
+      { id: "lb", role: "LB", x: 20, y: 85 },
+      { id: "lcb", role: "CB", x: 36, y: 85 },
+      { id: "rcb", role: "CB", x: 64, y: 85 },
+      { id: "rb", role: "RB", x: 80, y: 85 },
+      { id: "lcm", role: "CM", x: 35.6, y: 54.3 },
+      { id: "cm", role: "CM", x: 50, y: 54.3 },
+      { id: "rcm", role: "CM", x: 64.4, y: 54.3 },
+      { id: "lw", role: "LW", x: 34.4, y: 30 },
+      { id: "st", role: "ST", x: 50, y: 30 },
+      { id: "rw", role: "RW", x: 65.6, y: 30 },
+    ],
+  },
+  "4-4-2": {
+    name: "4-4-2",
+    blurb: "两条横线保持紧凑，双前锋互相做墙，适合阵地和转换。",
+    slots: [
+      { id: "gk", role: "GK", x: 50, y: 100 },
+      { id: "lb", role: "LB", x: 20, y: 85 },
+      { id: "lcb", role: "CB", x: 36, y: 85 },
+      { id: "rcb", role: "CB", x: 64, y: 85 },
+      { id: "rb", role: "RB", x: 80, y: 85 },
+      { id: "lm", role: "LM", x: 27.8, y: 56 },
+      { id: "lcm", role: "CM", x: 42.2, y: 56 },
+      { id: "rcm", role: "CM", x: 57.8, y: 56 },
+      { id: "rm", role: "RM", x: 72.2, y: 56 },
+      { id: "lst", role: "ST", x: 44.1, y: 30 },
+      { id: "rst", role: "ST", x: 55.9, y: 30 },
+    ],
+  },
+  "3-5-2": {
+    name: "3-5-2",
+    blurb: "三中卫稳住中路，翼卫提供宽度，双前锋留在最后一道线。",
+    slots: [
+      { id: "gk", role: "GK", x: 50, y: 100 },
+      { id: "lcb", role: "CB", x: 32.8, y: 85 },
+      { id: "cb", role: "CB", x: 50, y: 80 },
+      { id: "rcb", role: "CB", x: 67.2, y: 85 },
+      { id: "lwb", role: "LWB", x: 25.2, y: 54.3 },
+      { id: "lcm", role: "CM", x: 37.6, y: 54.3 },
+      { id: "cm", role: "CAM", x: 50, y: 54.3 },
+      { id: "rcm", role: "CM", x: 62.4, y: 54.3 },
+      { id: "rwb", role: "RWB", x: 74.8, y: 54.3 },
+      { id: "lst", role: "ST", x: 44.1, y: 30 },
+      { id: "rst", role: "ST", x: 55.9, y: 30 },
+    ],
+  },
+  "4-2-3-1": {
+    name: "4-2-3-1",
+    blurb: "双后腰保护防线，前腰串连，边路内收给边后卫插上。",
+    slots: [
+      { id: "gk", role: "GK", x: 50, y: 100 },
+      { id: "lb", role: "LB", x: 20, y: 85 },
+      { id: "lcb", role: "CB", x: 36, y: 85 },
+      { id: "rcb", role: "CB", x: 64, y: 85 },
+      { id: "rb", role: "RB", x: 80, y: 85 },
+      { id: "lcdm", role: "CDM", x: 40.3, y: 63 },
+      { id: "rcdm", role: "CDM", x: 59.7, y: 63 },
+      { id: "lam", role: "LAM", x: 30.3, y: 50 },
+      { id: "cam", role: "CAM", x: 50, y: 50 },
+      { id: "ram", role: "RAM", x: 69.7, y: 50 },
+      { id: "st", role: "ST", x: 50, y: 30 },
+    ],
+  },
+  "5-3-2": {
+    name: "5-3-2",
+    blurb: "五后卫把宽度交给翼卫，中场三人轮转，反击时双前锋跑位。",
+    slots: [
+      { id: "gk", role: "GK", x: 50, y: 100 },
+      { id: "lwb", role: "LWB", x: 20.3, y: 85 },
+      { id: "lcb", role: "CB", x: 36, y: 85 },
+      { id: "cb", role: "CB", x: 50, y: 80 },
+      { id: "rcb", role: "CB", x: 64, y: 85 },
+      { id: "rwb", role: "RWB", x: 79.7, y: 85 },
+      { id: "lcm", role: "CM", x: 37.1, y: 52.7 },
+      { id: "cm", role: "CM", x: 50, y: 52.7 },
+      { id: "rcm", role: "CM", x: 62.9, y: 52.7 },
+      { id: "lst", role: "ST", x: 44.1, y: 30 },
+      { id: "rst", role: "ST", x: 55.9, y: 30 },
+    ],
+  },
+};
+
+export const LEAGUES = [
+  { id: "eng.1", name: "英超" },
+  { id: "esp.1", name: "西甲" },
+  { id: "ger.1", name: "德甲" },
+  { id: "ita.1", name: "意甲" },
+  { id: "fra.1", name: "法甲" },
+];
+
+export const NATION_ZH = {
+  England: "英格兰",
+  Spain: "西班牙",
+  France: "法国",
+  Germany: "德国",
+  Italy: "意大利",
+  Brazil: "巴西",
+  Argentina: "阿根廷",
+  Portugal: "葡萄牙",
+  Netherlands: "荷兰",
+  Belgium: "比利时",
+  Norway: "挪威",
+  Croatia: "克罗地亚",
+  Uruguay: "乌拉圭",
+  Morocco: "摩洛哥",
+  Japan: "日本",
+  "South Korea": "韩国",
+  "Korea Republic": "韩国",
+  Nigeria: "尼日利亚",
+  Senegal: "塞内加尔",
+  Denmark: "丹麦",
+  Sweden: "瑞典",
+  Switzerland: "瑞士",
+  Austria: "奥地利",
+  Poland: "波兰",
+  Serbia: "塞尔维亚",
+  Ukraine: "乌克兰",
+  Scotland: "苏格兰",
+  Wales: "威尔士",
+  "United States": "美国",
+  USA: "美国",
+  Mexico: "墨西哥",
+  Colombia: "哥伦比亚",
+  Algeria: "阿尔及利亚",
+  Egypt: "埃及",
+  Turkey: "土耳其",
+  Ireland: "爱尔兰",
+  "Republic of Ireland": "爱尔兰",
+  Cameroon: "喀麦隆",
+  Ghana: "加纳",
+  "Ivory Coast": "科特迪瓦",
+  Canada: "加拿大",
+  Australia: "澳大利亚",
+};
+
+export const DEFAULT_STATE = {
+  club: "我的阵容",
+  formation: "4-3-3",
+  lineup: {},
+  players: [],
+  selectedSlot: null,
+  view: "pitch",
+  league: "eng.1",
+  teamId: "",
+};
