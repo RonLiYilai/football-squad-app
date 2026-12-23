@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 
 const port = Number(process.env.PORT) || 4173;
+const host = process.env.HOST || "127.0.0.1";
 const root = __dirname;
 const cacheFile = path.join(root, "data", "cache.json");
 const TTL = 60 * 60 * 1000;
@@ -547,6 +548,6 @@ const server = http.createServer(async (req, res) => {
   sendFile(res, file);
 });
 
-server.listen(port, "127.0.0.1", () => {
-  console.log(`Squad board at http://127.0.0.1:${port}`);
+server.listen(port, host, () => {
+  console.log(`Squad board at http://${host}:${port}`);
 });
