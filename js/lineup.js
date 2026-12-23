@@ -446,9 +446,8 @@ export function initLineup(store, hooks) {
       });
       const updates = data.players.flatMap((player) => {
         const owned = state.players.find((item) => item.id === player.id);
-        if (!owned || !player.photo) return [];
-        if (player.local || !owned.photo) return [{ ...owned, photo: player.photo }];
-        return [];
+        if (!owned || owned.photo === (player.photo || "")) return [];
+        return [{ ...owned, photo: player.photo || "" }];
       });
       if (!updates.length) return;
       store.remember(updates);

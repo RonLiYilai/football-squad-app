@@ -52,6 +52,7 @@ function loadDisk() {
   try {
     const saved = JSON.parse(fs.readFileSync(cacheFile, "utf8"));
     Object.entries(saved.entries || {}).forEach(([key, entry]) => {
+      if (key.startsWith("photo:")) return;
       if (entry && Date.now() - entry.at < TTL) memory.set(key, entry);
     });
   } catch {
@@ -64,7 +65,7 @@ function scheduleSave() {
   saveTimer = setTimeout(() => {
     const entries = {};
     memory.forEach((entry, key) => {
-      if (key === "teams" || key.startsWith("roster:") || key.startsWith("photo:")) entries[key] = entry;
+      if (key === "teams" || key.startsWith("roster:")) entries[key] = entry;
     });
     fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
     fs.writeFileSync(cacheFile, JSON.stringify({ entries }));
@@ -80,7 +81,7 @@ function allowedImageUrl(raw) {
   }
   if (url.protocol !== "https:") return null;
   const host = url.hostname;
-  if (host === "upload.wikimedia.org" || host === "thumb.wikimedia.org" || host.endsWith(".espncdn.com")) return url;
+  if (host.endsWith(".espncdn.com")) return url;
   return null;
 }
 
@@ -239,45 +240,6 @@ async function teamIndex() {
   return new Map(teams.map((team) => [team.id, team]));
 }
 
-function isFootballPortrait(title, page) {
-  const description = page?.terms?.description?.[0] || "";
-  if (/american football|disambiguation/i.test(description)) return false;
-  if (/football|soccer/i.test(description)) return true;
-  return /\(footballer\)|\(association football\)/i.test(`${title} ${page?.title || ""}`);
-}
-
-async function wikiLookup(titles) {
-  const found = new Map();
-  for (let index = 0; index < titles.length; index += 40) {
-    const chunk = titles.slice(index, index + 40);
-    const url = `https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages|pageterms&piprop=thumbnail&pithumbsize=320&pilimit=50&wbptterms=description&titles=${encodeURIComponent(chunk.join("|"))}`;
-    const payload = await fetchJson(url);
-    const query = payload.query || {};
-    const byTitle = new Map();
-    Object.values(query.pages || {}).forEach((page) => {
-      if (!page.missing) byTitle.set(page.title, page);
-    });
-    const alias = new Map();
-    (query.normalized || []).forEach((item) => alias.set(item.from, item.to));
-    (query.redirects || []).forEach((item) => alias.set(item.from, item.to));
-    chunk.forEach((title) => {
-      let current = title;
-      const seen = new Set();
-      let page = null;
-      while (current && !seen.has(current)) {
-        if (byTitle.has(current)) {
-          page = byTitle.get(current);
-          break;
-        }
-        seen.add(current);
-        current = alias.get(current);
-      }
-      if (page?.thumbnail?.source && isFootballPortrait(title, page)) found.set(title, page.thumbnail.source);
-    });
-  }
-  return found;
-}
-
 const playerPhotoDir = path.join(root, "pictures", "players");
 const photoExtensions = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 
@@ -321,42 +283,13 @@ function localPhotoFor(player, index) {
     || "";
 }
 
-async function attachPhotos(players) {
+function attachPhotos(players) {
   const local = localPhotoIndex();
-  const pending = [];
   players.forEach((player) => {
     const own = localPhotoFor(player, local);
-    if (own) {
-      player.photo = own;
-      player.localPhoto = true;
-      return;
-    }
-    player.localPhoto = false;
-    const hit = memory.get(`photo:${player.id}`);
-    if (hit && Date.now() - hit.at < TTL) player.photo = hit.value || "";
-    else pending.push(player);
+    player.photo = own;
+    player.localPhoto = Boolean(own);
   });
-  if (!pending.length) return players;
-  const names = [...new Set(pending.map((player) => player.name).filter(Boolean))];
-  try {
-    const images = await wikiLookup(names);
-    const missed = names.filter((name) => !images.has(name));
-    if (missed.length) {
-      const retry = await wikiLookup(missed.map((name) => `${name} (footballer)`));
-      missed.forEach((name) => {
-        const url = retry.get(`${name} (footballer)`);
-        if (url) images.set(name, url);
-      });
-    }
-    pending.forEach((player) => {
-      const url = images.get(player.name) || "";
-      memory.set(`photo:${player.id}`, { at: Date.now(), value: url || null });
-      player.photo = url;
-    });
-    scheduleSave();
-  } catch {
-    /* keep the squad usable when portraits are unavailable */
-  }
   return players;
 }
 

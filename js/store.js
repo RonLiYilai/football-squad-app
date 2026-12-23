@@ -15,7 +15,11 @@ export function createStore() {
         ...cloneDefault(),
         ...saved,
         lineup: saved.lineup || {},
-        players: saved.players,
+        players: saved.players.map((player) => (
+          player.photo && !String(player.photo).startsWith("/pictures/players/")
+            ? { ...player, photo: "" }
+            : player
+        )),
       };
       if (next.view === "squad") next.view = "pitch";
       next.pickerOpen = false;
@@ -57,8 +61,8 @@ export function createStore() {
     players.forEach((player) => {
       catalog.set(player.id, player);
       const owned = state.players.find((item) => item.id === player.id);
-      if (owned && player.photo && owned.photo !== player.photo) {
-        owned.photo = player.photo;
+      if (owned && owned.photo !== (player.photo || "")) {
+        owned.photo = player.photo || "";
         changed = true;
       }
     });

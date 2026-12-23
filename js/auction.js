@@ -31,11 +31,18 @@ function emptyGame() {
   };
 }
 
+function keepLocalPhoto(player) {
+  if (player && player.photo && !String(player.photo).startsWith("/pictures/players/")) player.photo = "";
+}
+
 function loadGame() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!saved || !saved.sides?.a || !saved.sides?.b) return emptyGame();
-    return { ...emptyGame(), ...saved, sides: { a: { ...emptyGame().sides.a, ...saved.sides.a }, b: { ...emptyGame().sides.b, ...saved.sides.b } } };
+    const game = { ...emptyGame(), ...saved, sides: { a: { ...emptyGame().sides.a, ...saved.sides.a }, b: { ...emptyGame().sides.b, ...saved.sides.b } } };
+    keepLocalPhoto(game.current);
+    SIDES.forEach((id) => (game.sides[id].squad || []).forEach(keepLocalPhoto));
+    return game;
   } catch {
     return emptyGame();
   }
@@ -141,9 +148,9 @@ export function initAuction() {
       body: JSON.stringify({ players: [{ id: player.id, name: player.name }] }),
     }).then((data) => {
       const next = data.players?.[0];
-      if (!next?.photo) return;
-      if (!next.local && player.photo) return;
-      player.photo = next.photo;
+      if (!next) return;
+      player.photo = next.photo || "";
+      save();
       if (game.phase === "reveal" && game.current?.id === player.id) render();
     }).catch(() => {});
   }
@@ -289,6 +296,7 @@ export function initAuction() {
           game.message = "口头竞价。填成交价，点赢得的那一方。";
         }
         if (game.phase === "bidding" && !game.current) nextCard();
+        if (game.phase === "reveal" && game.current && !game.current.passed) loadPhoto(game.current);
         save();
         render();
       })
