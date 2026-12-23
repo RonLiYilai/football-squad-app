@@ -30,4 +30,5 @@ node server.js
 
 - 第一次部署到 Ubuntu 服务器：[`deploy.md`](deploy.md)
 - 代码更新后同步到服务器：[`update.md`](update.md)
+- 把域名套到服务器：[`domain.md`](domain.md)
 - 改页面、规则或目录：[`docs/SITE.md`](docs/SITE.md)

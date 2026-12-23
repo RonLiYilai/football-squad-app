@@ -2,7 +2,7 @@
 
 这份说明记录一次实际部署：阿里云 ECS，Ubuntu 24.04，深圳地域。目标是从登录服务器开始，把本项目跑起来，并让它在后台一直运行。
 
-之后要把 GitHub 上的新代码更新到这台机器，看 [`update.md`](update.md)。
+之后要把 GitHub 上的新代码更新到这台机器，看 [`update.md`](update.md)。要把域名套到这台机器，看 [`domain.md`](domain.md)。
 
 本地开发：在项目目录执行 `node server.js`，浏览器打开 `http://127.0.0.1:4173`。产品说明见 [`README.md`](README.md)，改代码时看 [`docs/SITE.md`](docs/SITE.md)。
 

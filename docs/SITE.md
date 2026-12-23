@@ -92,6 +92,7 @@ docs/SITE.md        本说明
 README.md           产品介绍和本地打开方式
 deploy.md           把项目部署到 Ubuntu 服务器的步骤
 update.md           把 GitHub 上的新代码更新到已部署服务器
+domain.md           把域名解析到服务器、配置 Nginx 和 HTTPS 的步骤
 ```
 
 浏览器脚本是 ES module。入口只有 `index.html` 里的 `<script type="module" src="js/app.js">`。模块之间用 `import` / `export`，不要再挂全局变量。
@@ -166,6 +167,7 @@ ESPN 的位置只有门将、后卫、中场、前锋四类。`server.js` 的 `r
 
 后续改动往上加，最新的在最前。写日期、改了什么、为什么。
 
+- 2026-12-23：加上 `domain.md`，记下把 `diomande.top` 套到深圳服务器的步骤，以及不备案时继续用 IP 访问。
 - 2026-12-23：部署步骤改到 `deploy.md`，新增 `update.md` 记录如何把 GitHub 上的改动拉到服务器。`README.md` 改为产品介绍。
 - 2026-12-23：去掉英文维基头像。名单只补本地照片，没有图就显示队徽，避免服务器访问维基超时。
 - 2026-12-23：加上部署说明，记下从登录 Ubuntu 到用 systemd 在后台运行的步骤。
