@@ -89,7 +89,9 @@ pictures/           球场背景
 pictures/players/   自己放的球员照片，说明见该目录里的 txt
 data/cache.json     服务端缓存，不要手改，也不要提交密钥类内容
 docs/SITE.md        本说明
-README.md           把项目部署到 Ubuntu 服务器的步骤
+README.md           产品介绍和本地打开方式
+deploy.md           把项目部署到 Ubuntu 服务器的步骤
+update.md           把 GitHub 上的新代码更新到已部署服务器
 ```
 
 浏览器脚本是 ES module。入口只有 `index.html` 里的 `<script type="module" src="js/app.js">`。模块之间用 `import` / `export`，不要再挂全局变量。
@@ -164,8 +166,9 @@ ESPN 的位置只有门将、后卫、中场、前锋四类。`server.js` 的 `r
 
 后续改动往上加，最新的在最前。写日期、改了什么、为什么。
 
+- 2026-12-23：部署步骤改到 `deploy.md`，新增 `update.md` 记录如何把 GitHub 上的改动拉到服务器。`README.md` 改为产品介绍。
 - 2026-12-23：去掉英文维基头像。名单只补本地照片，没有图就显示队徽，避免服务器访问维基超时。
-- 2026-12-23：加上 `README.md`，记下从登录 Ubuntu 到用 systemd 在后台运行的部署步骤。
+- 2026-12-23：加上部署说明，记下从登录 Ubuntu 到用 systemd 在后台运行的步骤。
 - 2026-12-23：服务可用环境变量 `HOST` 指定监听地址。默认仍是本机，部署到服务器时设为 `0.0.0.0`。
 - 2026-12-19：阵容页可以「保存图片」。优先用系统保存对话框选择路径，否则下载 PNG。
 - 2026-12-18：球员照片可以放在 `pictures/players/`，按英文全名或 ESPN 编号命名，优先于维基图。
